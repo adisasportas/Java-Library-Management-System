@@ -37,6 +37,8 @@ The code is split into layers, each with its own responsibility:
 
 `LibraryManager` is the central service of the application (Singleton-style).
 
+![Class diagram](uml/UML_DIAGRAM.png)
+
 The class diagram is in [`uml/UML_DIAGRAM.png`](uml/UML_DIAGRAM.png), and its source in [`uml/plantuml-class-diagram.mermaid`](uml/plantuml-class-diagram.mermaid).
 
 ## Project structure
