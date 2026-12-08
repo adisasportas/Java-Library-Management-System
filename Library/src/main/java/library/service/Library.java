@@ -6,17 +6,22 @@ import library.model.Member;
 import library.util.BookStatus;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 /**
  * Represents the main library system, managing books, members, and loans.
  */
 public class Library {
-    private List<Book> books;
-    private List<Member> members;
-    private List<Loan> loans;
+    /** Number of days a member may keep a borrowed book. */
+    public static final int LOAN_PERIOD_DAYS = 14;
+
+    private final List<Book> books;
+    private final List<Member> members;
+    private final List<Loan> loans;
 
     /**
      * Constructs a new Library with empty lists for books, members, and loans.
@@ -31,8 +36,12 @@ public class Library {
      * Adds a book to the library.
      *
      * @param book The book to add.
+     * @throws IllegalArgumentException if a book with the same ID already exists.
      */
     public void addBook(Book book) {
+        if (findBookById(book.getId()) != null) {
+            throw new IllegalArgumentException("A book with ID " + book.getId() + " already exists");
+        }
         books.add(book);
     }
 
@@ -40,9 +49,13 @@ public class Library {
      * Removes a book from the library.
      *
      * @param book The book to remove.
-     * @return true if the book was successfully removed, false otherwise.
+     * @return true if the book was successfully removed, false otherwise
+     *         (including when the book is currently borrowed).
      */
     public boolean removeBook(Book book) {
+        if (book.getStatus() == BookStatus.BORROWED) {
+            return false;
+        }
         return books.remove(book);
     }
 
@@ -50,8 +63,12 @@ public class Library {
      * Adds a member to the library.
      *
      * @param member The member to add.
+     * @throws IllegalArgumentException if a member with the same ID already exists.
      */
     public void addMember(Member member) {
+        if (findMemberById(member.getId()) != null) {
+            throw new IllegalArgumentException("A member with ID " + member.getId() + " already exists");
+        }
         members.add(member);
     }
 
@@ -59,9 +76,13 @@ public class Library {
      * Removes a member from the library.
      *
      * @param member The member to remove.
-     * @return true if the member was successfully removed, false otherwise.
+     * @return true if the member was successfully removed, false otherwise
+     *         (including when the member still has borrowed books).
      */
     public boolean removeMember(Member member) {
+        if (!member.getLoans().isEmpty()) {
+            return false;
+        }
         return members.remove(member);
     }
 
@@ -70,12 +91,12 @@ public class Library {
      *
      * @param book   The book to be borrowed.
      * @param member The member borrowing the book.
-     * @return The created Loan object, or null if the book is not available.
+     * @return The created Loan object, or null if the book is not available or cannot be lent.
      */
     public Loan borrowBook(Book book, Member member) {
-        if (book.getStatus() == BookStatus.AVAILABLE) {
+        if (book.getStatus() == BookStatus.AVAILABLE && book.isBorrowable()) {
             Date borrowDate = new Date();
-            Date dueDate = new Date(borrowDate.getTime() + 14 * 24 * 60 * 60 * 1000); // 14 days loan period
+            Date dueDate = new Date(borrowDate.getTime() + TimeUnit.DAYS.toMillis(LOAN_PERIOD_DAYS));
             Loan loan = new Loan(book, member, borrowDate, dueDate);
             loans.add(loan);
             book.setStatus(BookStatus.BORROWED);
@@ -148,5 +169,19 @@ public class Library {
      */
     public List<Loan> getOverdueLoans() {
         return loans.stream().filter(Loan::isOverdue).collect(Collectors.toList());
+    }
+
+    /**
+     * @return A read-only view of all books.
+     */
+    public List<Book> getBooks() {
+        return Collections.unmodifiableList(books);
+    }
+
+    /**
+     * @return A read-only view of all members.
+     */
+    public List<Member> getMembers() {
+        return Collections.unmodifiableList(members);
     }
 }

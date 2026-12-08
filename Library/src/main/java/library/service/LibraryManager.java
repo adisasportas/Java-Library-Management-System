@@ -12,8 +12,8 @@ import library.util.BookStatus;
  */
 public class LibraryManager {
     private static LibraryManager instance;
-    private Library library;
-    private BookFactory bookFactory;
+    private final Library library;
+    private final BookFactory bookFactory;
 
     /**
      * Private constructor to prevent direct instantiation.
@@ -23,7 +23,13 @@ public class LibraryManager {
         this.bookFactory = new BookFactory();
     }
 
-    public LibraryManager(Library library, BookFactory bookFactory){
+    /**
+     * Creates a manager with custom dependencies (used by tests to inject mocks).
+     *
+     * @param library     The library to manage.
+     * @param bookFactory The factory used to create books.
+     */
+    public LibraryManager(Library library, BookFactory bookFactory) {
         this.library = library;
         this.bookFactory = bookFactory;
     }
@@ -156,7 +162,8 @@ public class LibraryManager {
                 library.addBook(newBook);
                 return newId;
             } catch (CloneNotSupportedException e) {
-                e.printStackTrace();
+                // Book implements Cloneable, so this cannot happen
+                throw new IllegalStateException("Book could not be cloned", e);
             }
         }
         return null;
