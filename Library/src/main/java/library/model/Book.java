@@ -141,6 +141,7 @@ public class Book implements Cloneable, BookAvailabilitySubject {
     public Book clone() throws CloneNotSupportedException {
         Book clonedBook = (Book) super.clone();
         clonedBook.observers = new ArrayList<>();
+        clonedBook.status = BookStatus.AVAILABLE; // a new copy starts on the shelf
         return clonedBook;
     }
 
@@ -169,7 +170,7 @@ public class Book implements Cloneable, BookAvailabilitySubject {
      */
     @Override
     public void notifyObservers() {
-        for (BookAvailabilityObserver observer : observers) {
+        for (BookAvailabilityObserver observer : new ArrayList<>(observers)) {
             observer.update(this);
         }
     }
