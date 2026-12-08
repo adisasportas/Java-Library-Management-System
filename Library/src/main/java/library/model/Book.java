@@ -132,6 +132,15 @@ public class Book implements Cloneable, BookAvailabilitySubject {
     }
 
     /**
+     * Whether this kind of book may be lent out. Reference books override this.
+     *
+     * @return true if members can borrow the book.
+     */
+    public boolean isBorrowable() {
+        return true;
+    }
+
+    /**
      * Creates and returns a copy of this book.
      *
      * @return A clone of this book.

@@ -101,6 +101,11 @@ class ReferenceBook extends Book {
         return canBeBorrowed;
     }
 
+    @Override
+    public boolean isBorrowable() {
+        return canBeBorrowed;
+    }
+
     public void setCanBeBorrowed(boolean canBeBorrowed) {
         this.canBeBorrowed = canBeBorrowed;
     }
